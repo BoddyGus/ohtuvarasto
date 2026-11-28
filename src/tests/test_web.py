@@ -87,12 +87,13 @@ def test_otto_nayttaa_palautteen_kun_koko_maara_on_saatavilla(client):
     assert "Varastosta otettiin 4 yksikköä" in response.get_data(as_text=True)
 
 
+@pytest.mark.parametrize("toiminto", ["lisaa", "ota"])
 @pytest.mark.parametrize("maara", ["", "0", "-2", "virhe", "nan", "inf"])
-def test_virheellinen_tavaramaara_ei_muuta_saldoa(client, maara):
+def test_virheellinen_tavaramaara_ei_muuta_saldoa(client, toiminto, maara):
     client.post("/varastot", data={"nimi": "Mehu", "tilavuus": "10"})
     client.post("/varastot/0/lisaa", data={"maara": "5"})
 
-    client.post("/varastot/0/lisaa", data={"maara": maara})
+    client.post(f"/varastot/0/{toiminto}", data={"maara": maara})
 
     response = client.get("/")
     assert "Saldo: 5 / 10 yksikköä" in response.get_data(as_text=True)
