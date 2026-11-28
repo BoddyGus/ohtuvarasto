@@ -1,4 +1,4 @@
-from varasto import Varasto
+from src.varasto import Varasto
 
 
 def tulosta_getterit(varasto):
